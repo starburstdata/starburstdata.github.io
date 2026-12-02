@@ -116,7 +116,7 @@
         <a href="https://www.starburst.io" title="Starburst Enterprise"
           class="md-header-nav__button md-logo">
             <img src="../_static/img/Starburst_Logo_White+Blue.svg"
-              alt="Starburst Enterprise 482-e.9 LTS logo">
+              alt="Starburst Enterprise 482-e.10 LTS logo">
         </a>
       </div>
       <span class="header-divider"></span>
@@ -127,7 +127,7 @@
         <div class="md-flex__ellipsis md-header-nav__title" data-md-component="title">
           <a href="/starburst-enterprise/index.html"
           class="md-header-nav__topic">
-          Documentation: Starburst Enterprise 482-e.9 LTS</a>
+          Documentation: Starburst Enterprise 482-e.10 LTS</a>
           <span class="md-header-nav__topic"> Catalog management properties </span>
         </div>
       </div>
@@ -207,7 +207,7 @@
       
     </a>
     <a href="../index.html"
-       title="Starburst Enterprise">Starburst Enterprise 482-e.9 LTS</a>
+       title="Starburst Enterprise">Starburst Enterprise 482-e.10 LTS</a>
   </label>
   
   
@@ -301,6 +301,8 @@
 <li><a class="reference internal" href="#catalog-management"><code class="docutils literal notranslate"><span class="pre">catalog.management</span></code></a></li>
 <li><a class="reference internal" href="#catalog-store"><code class="docutils literal notranslate"><span class="pre">catalog.store</span></code></a></li>
 <li><a class="reference internal" href="#catalog-prune-update-interval"><code class="docutils literal notranslate"><span class="pre">catalog.prune.update-interval</span></code></a></li>
+<li><a class="reference internal" href="#catalog-secrets-version-hmac-key"><code class="docutils literal notranslate"><span class="pre">catalog.secrets.version-hmac-key</span></code></a></li>
+<li><a class="reference internal" href="#catalog-secrets-refresh-interval"><code class="docutils literal notranslate"><span class="pre">catalog.secrets.refresh-interval</span></code></a></li>
 <li><a class="reference internal" href="#catalog-config-dir"><code class="docutils literal notranslate"><span class="pre">catalog.config-dir</span></code></a></li>
 <li><a class="reference internal" href="#catalog-disabled-catalogs"><code class="docutils literal notranslate"><span class="pre">catalog.disabled-catalogs</span></code></a></li>
 <li><a class="reference internal" href="#catalog-read-only"><code class="docutils literal notranslate"><span class="pre">catalog.read-only</span></code></a></li>
@@ -409,6 +411,39 @@ is invalid. The whole URL would instead need to be stored and specified as
 <p>Requires <a class="reference internal" href="#prop-catalog-management"><span class="std std-ref">catalog.management</span></a> to be set to <code class="docutils literal notranslate"><span class="pre">dynamic</span></code>. Interval for
 pruning dropped catalogs. Dropping a catalog does not interrupt running queries,
 but prevents new ones from using it.</p>
+</section>
+<section id="catalog-secrets-version-hmac-key">
+<span id="prop-catalog-secrets-version-hmac-key"></span><h2 id="catalog-secrets-version-hmac-key"><code class="docutils literal notranslate"><span class="pre">catalog.secrets.version-hmac-key</span></code><a class="headerlink" href="#catalog-secrets-version-hmac-key" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Type:</strong> <a class="reference internal" href="properties.html#prop-type-string"><span class="std std-ref">string</span></a></p></li>
+<li><p><strong>Kubernetes deployment type:</strong> Set only in the <code class="docutils literal notranslate"><span class="pre">coordinator</span></code></p></li>
+</ul>
+<p>Requires <a class="reference internal" href="#prop-catalog-management"><span class="std std-ref">catalog.management</span></a> to be set to <code class="docutils literal notranslate"><span class="pre">dynamic</span></code> and
+<a class="reference internal" href="#prop-catalog-store"><span class="std std-ref">catalog.store</span></a> to be set to <code class="docutils literal notranslate"><span class="pre">starburst</span></code>. Secret key that the
+coordinator uses to derive a version for each catalog from the resolved values
+of its secrets. Setting the property turns on reloading of catalogs whose
+secrets were rotated in the <a class="reference internal" href="../security/secrets.html"><span class="doc std std-doc">secrets manager</span></a>. The property
+is security-sensitive, so reference a secrets manager rather than setting a
+plaintext value. Workers don’t need the key. The feature is not available on
+clusters that Starburst control plane manages.</p>
+<p>At every <a class="reference internal" href="#prop-catalog-secrets-refresh-interval"><span class="std std-ref">catalog.secrets.refresh-interval</span></a>, the coordinator resolves
+the secrets of every catalog again and computes a new version from the values.
+If the version differs from the version of the active catalog, the coordinator
+loads a new instance of the catalog. New queries use the new secret values, and
+running queries keep the old ones. If resolving the secrets or loading the
+catalog fails, the coordinator logs a warning and keeps the current catalog.
+Each refresh reads every secret of every catalog from the secrets manager.</p>
+</section>
+<section id="catalog-secrets-refresh-interval">
+<span id="prop-catalog-secrets-refresh-interval"></span><h2 id="catalog-secrets-refresh-interval"><code class="docutils literal notranslate"><span class="pre">catalog.secrets.refresh-interval</span></code><a class="headerlink" href="#catalog-secrets-refresh-interval" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p><strong>Type:</strong> <a class="reference internal" href="properties.html#prop-type-duration"><span class="std std-ref">duration</span></a></p></li>
+<li><p><strong>Default value:</strong> <code class="docutils literal notranslate"><span class="pre">30m</span></code></p></li>
+<li><p><strong>Minimum value:</strong> <code class="docutils literal notranslate"><span class="pre">1m</span></code></p></li>
+<li><p><strong>Kubernetes deployment type:</strong> Set only in the <code class="docutils literal notranslate"><span class="pre">coordinator</span></code></p></li>
+</ul>
+<p>Requires <a class="reference internal" href="#prop-catalog-secrets-version-hmac-key"><span class="std std-ref">catalog.secrets.version-hmac-key</span></a>. How often the coordinator
+checks whether the secrets of a catalog were rotated in the secrets manager.</p>
 </section>
 <section id="catalog-config-dir">
 <h2 id="catalog-config-dir"><code class="docutils literal notranslate"><span class="pre">catalog.config-dir</span></code><a class="headerlink" href="#catalog-config-dir" title="Link to this heading">#</a></h2>
@@ -845,7 +880,7 @@ feedback();
 
         <a href="https://www.starburst.io/" target="_blank">
           <img src="../_static/img/Starburst_Logo_White+Blue.svg" height="34"
-            alt="Starburst Enterprise 482-e.9 LTS logo">
+            alt="Starburst Enterprise 482-e.10 LTS logo">
         </a>
         <li class="footer-item" style="padding-right:10px;">
           <a href="/disclaimers.html#copyright">Copyright © 2017-<span id="copyright-year"></span><br> Starburst Data</a>
