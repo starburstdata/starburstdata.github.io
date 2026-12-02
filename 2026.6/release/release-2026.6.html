@@ -116,7 +116,7 @@
         <a href="https://www.starburst.io" title="Starburst Enterprise"
           class="md-header-nav__button md-logo">
             <img src="../_static/img/Starburst_Logo_White+Blue.svg"
-              alt="Starburst Enterprise 2026.6.1 LTS logo">
+              alt="Starburst Enterprise 2026.6.2 LTS logo">
         </a>
       </div>
       <span class="header-divider"></span>
@@ -127,7 +127,7 @@
         <div class="md-flex__ellipsis md-header-nav__title" data-md-component="title">
           <a href="/starburst-enterprise/index.html"
           class="md-header-nav__topic">
-          Documentation: Starburst Enterprise 2026.6.1 LTS</a>
+          Documentation: Starburst Enterprise 2026.6.2 LTS</a>
           <span class="md-header-nav__topic"> Release 2026.6.1 LTS (24 Nov 2026) </span>
         </div>
       </div>
@@ -236,6 +236,7 @@
 <li class="toctree-l5"><a class="reference internal" href="#iceberg-connector">Iceberg connector</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#sas-connector">SAS connector</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#changes-24-nov-2026">2026.6.1 changes (24 Nov 2026)</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#changes-30-nov-2026">2026.6.2 changes (30 Nov 2026)</a></li>
 </ul>
 </li>
 <li class="toctree-l4"><a class="reference internal" href="release-483-e.html">Release 483-e STS (16 Oct 2026)</a></li>
@@ -368,6 +369,7 @@
 <li><a class="reference internal" href="#iceberg-connector">Iceberg connector</a></li>
 <li><a class="reference internal" href="#sas-connector">SAS connector</a></li>
 <li><a class="reference internal" href="#changes-24-nov-2026">2026.6.1 changes (24 Nov 2026)</a></li>
+<li><a class="reference internal" href="#changes-30-nov-2026">2026.6.2 changes (30 Nov 2026)</a></li>
 </ul>
 </li>
 </ul>
@@ -918,6 +920,56 @@ within the 255-character limit. The title columns now count characters instead
 of bytes.</p></li>
 </ul>
 </section>
+<section id="changes-30-nov-2026">
+<span id="release-2026-6-2"></span><h2 id="changes-30-nov-2026">2026.6.2 changes (30 Nov 2026)<a class="headerlink" href="#changes-30-nov-2026" title="Link to this heading">#</a></h2>
+<ul class="simple">
+<li><p>Updated the Go to 1.26.11 to mitigate the following CVEs:</p>
+<ul>
+<li><p>CVE-2026-97033</p></li>
+<li><p>CVE-2026-97034</p></li>
+<li><p>CVE-2026-97035</p></li>
+<li><p>CVE-2026-97036</p></li>
+<li><p>CVE-2026-97037</p></li>
+<li><p>CVE-2026-97038</p></li>
+<li><p>CVE-2026-97039</p></li>
+<li><p>CVE-2026-97043</p></li>
+<li><p>CVE-2026-97054</p></li>
+<li><p>GO-2026-6859</p></li>
+</ul>
+</li>
+<li><p>Starburst Metastore no longer defaults the
+<code class="docutils literal notranslate"><span class="pre">metastore.iceberg.authentication.type</span></code> configuration property to <code class="docutils literal notranslate"><span class="pre">NONE</span></code>. If
+you enable the Iceberg REST API with <code class="docutils literal notranslate"><span class="pre">metastore.iceberg.enabled=true</span></code> and
+don’t set an authentication type, Starburst Metastore fails to start. Before
+you upgrade, set <code class="docutils literal notranslate"><span class="pre">metastore.iceberg.authentication.type=OAUTH2</span></code> and
+<code class="docutils literal notranslate"><span class="pre">metastore.iceberg.oauth2.jwk-url</span></code>. To keep the previous behavior, set
+<code class="docutils literal notranslate"><span class="pre">metastore.iceberg.authentication.type=NONE</span></code>. Starburst Metastore then logs a
+warning at startup.</p></li>
+<li><p>Removed the Warp Speed call-home feature, which uploaded node logs and
+configuration files, including credential-bearing files, to object storage.
+The <code class="docutils literal notranslate"><span class="pre">warp-speed.call-home.*</span></code> configuration properties are now defunct, and
+catalogs that still set any of them, including <code class="docutils literal notranslate"><span class="pre">warp-speed.call-home.enable</span></code>
+set to <code class="docutils literal notranslate"><span class="pre">false</span></code>, fail to start. Remove these properties before you upgrade.
+Delete any earlier call-home uploads under
+<code class="docutils literal notranslate"><span class="pre">&lt;warp-speed.store.path&gt;/&lt;catalog&gt;/call-home/</span></code>, and rotate the credentials
+those files contained.</p></li>
+<li><p>Added the <code class="docutils literal notranslate"><span class="pre">gateway.proxy.max-request-size</span></code> configuration property for the
+Starburst Control Plane gateway. It limits the request body size that the
+gateway proxy and statement-submission endpoints accept, and defaults to
+<code class="docutils literal notranslate"><span class="pre">16MB</span></code>. Requests above the limit fail with HTTP 413.</p></li>
+<li><p>Fixed slow query planning in the Delta Lake connector on repeated queries
+when <code class="docutils literal notranslate"><span class="pre">delta.load-metadata-from-checksum-file</span></code> is enabled.</p></li>
+<li><p>Fixed an issue in the Delta Lake, Hive, Hudi, and Iceberg connectors where
+listing files or directories in S3 locations that contain a double slash
+after the bucket name, such as <code class="docutils literal notranslate"><span class="pre">s3://bucket//path</span></code>, failed with the error
+<code class="docutils literal notranslate"><span class="pre">newPathElement</span> <span class="pre">starts</span> <span class="pre">with</span> <span class="pre">a</span> <span class="pre">slash</span></code>.</p></li>
+<li><p>Fixed an issue in the Delta Lake, Hive, Hudi, and Iceberg connectors where
+listing files or directories in Azure Storage locations on accounts without
+hierarchical namespace failed when the path contained a double slash after
+the container, such as
+<code class="docutils literal notranslate"><span class="pre">abfs://container@account.dfs.core.windows.net//path</span></code>.</p></li>
+</ul>
+</section>
 </section>
 
 
@@ -1103,7 +1155,7 @@ feedback();
 
         <a href="https://www.starburst.io/" target="_blank">
           <img src="../_static/img/Starburst_Logo_White+Blue.svg" height="34"
-            alt="Starburst Enterprise 2026.6.1 LTS logo">
+            alt="Starburst Enterprise 2026.6.2 LTS logo">
         </a>
         <li class="footer-item" style="padding-right:10px;">
           <a href="/disclaimers.html#copyright">Copyright © 2017-<span id="copyright-year"></span><br> Starburst Data</a>
