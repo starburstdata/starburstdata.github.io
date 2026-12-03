@@ -843,6 +843,64 @@ created in step 3.</p>
 site.</p>
   </li>
 </ol>
+      <h2 id="troubleshooting">
+        
+        
+          Troubleshooting <a href="#troubleshooting" class="titleAnchor">#</a>
+        
+        
+      </h2>
+    
+      <h3 id="large-extracts-fail-while-retrieving-results">
+        
+        
+          Large extracts fail while retrieving results <a href="#large-extracts-fail-while-retrieving-results" class="titleAnchor">#</a>
+        
+        
+      </h3>
+    
+
+<p>A long-running extract refresh can fail with one of the following errors:</p>
+
+<ul>
+  <li><code class="language-plaintext highlighter-rouge">Could not open segment for streaming, got error 'Bad Request' with code 400</code>,
+or the same error with code 403, 500, or 503.</li>
+  <li><code class="language-plaintext highlighter-rouge">Query not found</code> (HTTP 404).</li>
+</ul>
+
+<p>This issue occurs because the connector uses the Trino JDBC driver,
+version 469 and later, and this driver uses the spooling protocol to
+retrieve large results when the cluster supports it. The driver downloads
+results in segments from object storage or from the cluster workers.</p>
+
+<p>If the extract reads the results slowly, some segment downloads can fail
+before the extract completes. For more information, see
+<a href="../../latest/client/client-protocol.html#spooling-protocol">Client protocol</a>.</p>
+
+<p><strong>Workaround:</strong> Turn off the spooling protocol for the affected data source.
+The driver then retrieves results directly from the coordinator, as earlier
+driver versions did.</p>
+
+<ul>
+  <li>With the Starburst connector 1.5.2 or later: In the connection dialog, open
+the <strong>Advanced</strong> tab and set <strong>Session Properties</strong> to
+<code class="language-plaintext highlighter-rouge">spooling_enabled:false</code>. If the field already contains properties, append
+<code class="language-plaintext highlighter-rouge">;spooling_enabled:false</code>. Then refresh the extract again. Earlier versions
+of the connector don’t have this field. Upgrade to 1.5.2 to view it.</li>
+  <li>With the legacy JDBC connector: Add
+<code class="language-plaintext highlighter-rouge">sessionProperties=spooling_enabled:false</code> to the JDBC connection URL or the
+driver properties.</li>
+</ul>
+
+<p>Use this setting only with Starburst Galaxy or with SEP versions
+that support the spooling protocol. Older clusters don’t have the
+<code class="language-plaintext highlighter-rouge">spooling_enabled</code> session property and reject queries that set it.</p>
+
+<p>Alternately, SEP administrators can turn off the
+spooling protocol for all clients of a cluster. For details, see the
+<a href="../../latest/admin/properties-client-protocol.html">spooling protocol
+configuration</a>
+(<code class="language-plaintext highlighter-rouge">protocol.spooling.enabled</code>).</p>
 
         <div class="feedback-container">
   <div class="feedback-thumbs">
@@ -945,7 +1003,7 @@ feedback();
       </div>
       <div class="col-lg-3 toc-styles d-none d-lg-block">
         <div class="spacer-60 toc-sticky">
-          <ul><li><a href="#tableau-overview">Tableau overview</a><ul><li><a href="#connector-options">Connector options</a><ul><li><a href="#starburst-connector">Starburst connector</a></li><li><a href="#jdbc-connector">JDBC connector</a></li><li><a href="#odbc-connector">ODBC connector</a></li></ul></li><li><a href="#connection-information">Connection information</a></li><li><a href="#oauth-20-authentication">OAuth 2.0 authentication</a><ul><li><a href="#oauth-20-authentication-with-sep">OAuth 2.0 authentication with SEP</a></li><li><a href="#oauth-20-authentication-with-galaxy">OAuth 2.0 authentication with Galaxy</a></li></ul></li></ul></li></ul>
+          <ul><li><a href="#tableau-overview">Tableau overview</a><ul><li><a href="#connector-options">Connector options</a><ul><li><a href="#starburst-connector">Starburst connector</a></li><li><a href="#jdbc-connector">JDBC connector</a></li><li><a href="#odbc-connector">ODBC connector</a></li></ul></li><li><a href="#connection-information">Connection information</a></li><li><a href="#oauth-20-authentication">OAuth 2.0 authentication</a><ul><li><a href="#oauth-20-authentication-with-sep">OAuth 2.0 authentication with SEP</a></li><li><a href="#oauth-20-authentication-with-galaxy">OAuth 2.0 authentication with Galaxy</a></li></ul></li><li><a href="#troubleshooting">Troubleshooting</a><ul><li><a href="#large-extracts-fail-while-retrieving-results">Large extracts fail while retrieving results</a></li></ul></li></ul></li></ul>
 
           <button type="button" class="btn btn-primary waves-effect waves-light print-button" onclick="window.print()">Print this page</button>
         </div>
