@@ -308,6 +308,7 @@
 <li class="toctree-l4"><a class="reference internal" href="#s3-considerations">S3 considerations</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#gcs-considerations">GCS considerations</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#adls-considerations">ADLS considerations</a></li>
+<li class="toctree-l4"><a class="reference internal" href="#hdfs-considerations">HDFS considerations</a></li>
 </ul>
 </li>
 <li class="toctree-l3"><a class="reference internal" href="#cluster-management">Cluster management</a><ul>
@@ -428,6 +429,7 @@
 <li><a class="reference internal" href="#s3-considerations">S3 considerations</a></li>
 <li><a class="reference internal" href="#gcs-considerations">GCS considerations</a></li>
 <li><a class="reference internal" href="#adls-considerations">ADLS considerations</a></li>
+<li><a class="reference internal" href="#hdfs-considerations">HDFS considerations</a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#cluster-management">Cluster management</a><ul>
@@ -882,9 +884,10 @@ accelerated:</p>
 <p>For more details, see <a class="reference internal" href="#warp-speed-delta-lake-considerations"><span class="std std-ref">Delta Lake considerations</span></a>,
 <a class="reference internal" href="#warp-speed-iceberg-considerations"><span class="std std-ref">Iceberg considerations</span></a>, and
 <a class="reference internal" href="#warp-speed-hive-considerations"><span class="std std-ref">Hive considerations</span></a>.</p>
-<p>Only catalogs backed by S3, S3-compatible, GCS, and ADLS object storage are
+<p>Only catalogs backed by S3, S3-compatible, GCS, ADLS, and HDFS storage are
 supported. For more details, see <a class="reference internal" href="#warp-speed-s3-considerations"><span class="std std-ref">S3 considerations</span></a>,
-<a class="reference internal" href="#warp-speed-gcs-considerations"><span class="std std-ref">GCS considerations</span></a>, and <a class="reference internal" href="#warp-speed-adls-considerations"><span class="std std-ref">ADLS considerations</span></a>.</p>
+<a class="reference internal" href="#warp-speed-gcs-considerations"><span class="std std-ref">GCS considerations</span></a>, <a class="reference internal" href="#warp-speed-adls-considerations"><span class="std std-ref">ADLS considerations</span></a>,
+and <a class="reference internal" href="#warp-speed-hdfs-considerations"><span class="std std-ref">HDFS considerations</span></a>.</p>
 <p>Update the <code class="docutils literal notranslate"><span class="pre">example</span></code> catalog that uses the Hive connector with AWS Glue in the
 values file.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">catalogs</span><span class="p">:</span>
@@ -934,7 +937,7 @@ configuration of a catalog and update it:</p>
 catalog names. However, existing scripts and statements that include the old
 catalog name <code class="docutils literal notranslate"><span class="pre">example</span></code> are not accelerated.</p>
 <section id="file-system-cache">
-<h3 id="file-system-cache">File system cache<a class="headerlink" href="#file-system-cache" title="Link to this heading">#</a></h3>
+<span id="warp-speed-fs-cache"></span><h3 id="file-system-cache">File system cache<a class="headerlink" href="#file-system-cache" title="Link to this heading">#</a></h3>
 <p>Starburst Warp Speed uses the <a class="reference internal" href="../../object-storage/file-system-cache.html"><span class="doc std std-doc">file system cache</span></a> for data
 caching. Configuring the cache takes two steps:</p>
 <ol class="arabic simple">
@@ -1110,6 +1113,59 @@ following configuration properties to connect to Azure storage:</p>
 <p>It is possible to secure the connection with TLS and use the <code class="docutils literal notranslate"><span class="pre">abfss</span></code> protocol
 with the <a class="reference external" href="https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-introduction-abfs-uri#uri-syntax">URI
 syntax</a>.</p>
+</section>
+<section id="hdfs-considerations">
+<span id="warp-speed-hdfs-considerations"></span><h3 id="hdfs-considerations">HDFS considerations<a class="headerlink" href="#hdfs-considerations" title="Link to this heading">#</a></h3>
+<p>Starburst Warp Speed supports the Hadoop Distributed File System (HDFS) with catalogs that use
+the Hive or Iceberg connectors. HDFS access requires <a class="reference internal" href="../../object-storage/file-system-hdfs.html"><span class="doc">Hadoop file system support</span></a>, which you enable with
+<code class="docutils literal notranslate"><span class="pre">fs.hadoop.enabled=true</span></code> in the catalog properties file. Follow the Hadoop
+file system documentation to set the Hadoop configuration resources and Kerberos
+authentication for your HDFS cluster.</p>
+<p>The following example configures a Hive metastore and HDFS secured with
+Kerberos:</p>
+<div class="highlight-properties notranslate"><div class="highlight"><pre><span></span><span class="na">connector.name</span><span class="o">=</span><span class="s">warp_speed</span>
+<span class="na">warp-speed.proxied-connector</span><span class="o">=</span><span class="s">hive</span>
+
+<span class="c1"># Same value on every Warp Speed catalog</span>
+<span class="na">warp-speed.cluster-uuid</span><span class="o">=</span><span class="s">&lt;uuid&gt;</span>
+
+<span class="na">hive.metastore</span><span class="o">=</span><span class="s">thrift-cdp7</span>
+<span class="na">hive.metastore.uri</span><span class="o">=</span><span class="s">thrift://&lt;HMS_FQDN&gt;:9083</span>
+<span class="na">hive.metastore.authentication.type</span><span class="o">=</span><span class="s">KERBEROS</span>
+<span class="na">hive.metastore.service.principal</span><span class="o">=</span><span class="s">hive/_HOST@&lt;REALM&gt;</span>
+<span class="na">hive.metastore.client.principal</span><span class="o">=</span><span class="s">&lt;SEP_SERVICE_PRINCIPAL&gt;@&lt;REALM&gt;</span>
+<span class="na">hive.metastore.client.keytab</span><span class="o">=</span><span class="s">/opt/starburst/etc/&lt;sep-service&gt;.keytab</span>
+<span class="na">hive.metastore.thrift.impersonation.enabled</span><span class="o">=</span><span class="s">false</span>
+<span class="na">fs.hadoop.enabled</span><span class="o">=</span><span class="s">true</span>
+<span class="na">hive.config.resources</span><span class="o">=</span><span class="s">/opt/starburst/etc/core-site.xml,/opt/starburst/etc/hdfs-site.xml</span>
+<span class="na">hive.hdfs.authentication.type</span><span class="o">=</span><span class="s">KERBEROS</span>
+<span class="na">hive.hdfs.impersonation.enabled</span><span class="o">=</span><span class="s">false</span>
+<span class="na">hive.hdfs.trino.principal</span><span class="o">=</span><span class="s">&lt;SEP_SERVICE_PRINCIPAL&gt;@&lt;REALM&gt;</span>
+<span class="na">hive.hdfs.trino.keytab</span><span class="o">=</span><span class="s">/opt/starburst/etc/&lt;sep-service&gt;.keytab</span>
+<span class="na">hive.max-outstanding-splits-size</span><span class="o">=</span><span class="s">512MB</span>
+<span class="na">hive.max-outstanding-splits</span><span class="o">=</span><span class="s">3000</span>
+<span class="na">fs.cache.enabled</span><span class="o">=</span><span class="s">true</span>
+</pre></div>
+</div>
+<p>The <code class="docutils literal notranslate"><span class="pre">fs.cache.enabled</span></code> property turns on the <a class="reference internal" href="#warp-speed-fs-cache"><span class="std std-ref">file system cache</span></a> for the catalog. Configure the cache directories and
+disk usage limits for each node in a cache manager file, not in the catalog.
+Reference the file with <code class="docutils literal notranslate"><span class="pre">cache-manager.config-files</span></code> in <code class="docutils literal notranslate"><span class="pre">etc/config.properties</span></code>
+on the coordinator and all workers:</p>
+<div class="highlight-properties notranslate"><div class="highlight"><pre><span></span><span class="na">cache-manager.config-files</span><span class="o">=</span><span class="s">etc/cache-manager-alluxio.properties</span>
+</pre></div>
+</div>
+<p>For example, <code class="docutils literal notranslate"><span class="pre">etc/cache-manager-alluxio.properties</span></code> contains:</p>
+<div class="highlight-properties notranslate"><div class="highlight"><pre><span></span><span class="na">cache-manager.name</span><span class="o">=</span><span class="s">alluxio</span>
+
+<span class="c1"># Must exist on coordinator and all workers</span>
+<span class="na">fs.cache.directories</span><span class="o">=</span><span class="s">/opt/starburst/sep_fscache</span>
+
+<span class="c1"># Set one of fs.cache.max-disk-usage-percentages or fs.cache.max-sizes</span>
+<span class="na">fs.cache.max-disk-usage-percentages</span><span class="o">=</span><span class="s">80</span>
+</pre></div>
+</div>
+<p>If you set <code class="docutils literal notranslate"><span class="pre">fs.cache.directories</span></code> or <code class="docutils literal notranslate"><span class="pre">fs.cache.max-disk-usage-percentages</span></code> in the
+catalog properties file, catalog loading fails.</p>
 </section>
 </section>
 <section id="cluster-management">
