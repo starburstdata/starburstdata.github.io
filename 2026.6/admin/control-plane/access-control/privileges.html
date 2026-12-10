@@ -249,6 +249,7 @@
 <li class="toctree-l3"><a class="reference internal" href="#account-privileges">Account privileges</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#privileges-for-control-plane-features">Privileges for Control Plane features</a></li>
 <li class="toctree-l3"><a class="reference internal" href="#data-privileges">Data privileges</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="#branch-privileges">Branch privileges</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#view-privileges">View privileges</a></li>
 <li class="toctree-l4"><a class="reference internal" href="#location-privileges">Location privileges</a></li>
 </ul>
@@ -357,6 +358,7 @@
 <li><a class="reference internal" href="#account-privileges">Account privileges</a></li>
 <li><a class="reference internal" href="#privileges-for-control-plane-features">Privileges for Control Plane features</a></li>
 <li><a class="reference internal" href="#data-privileges">Data privileges</a><ul>
+<li><a class="reference internal" href="#branch-privileges">Branch privileges</a></li>
 <li><a class="reference internal" href="#view-privileges">View privileges</a></li>
 <li><a class="reference internal" href="#location-privileges">Location privileges</a></li>
 </ul>
@@ -401,7 +403,11 @@ select the role.</p></li>
 <strong>Location</strong>, or <strong>Function</strong>. On the <strong>Data</strong> tab, select a catalog,
 schema, table, or column in <strong>Scope</strong>. On the <strong>Location</strong> tab, enter the
 storage location.</p></li>
-<li><p>Select the privileges to grant, and click <strong>Save privileges</strong>.</p></li>
+<li><p>Select the privileges to grant.</p></li>
+<li><p>For <strong>Select from table</strong>, <strong>Insert into table</strong>, <strong>Update table rows</strong>, and
+<strong>Delete from table</strong>, optionally select a branch in <strong>Branch</strong> to limit the
+grant to that branch. See <a class="reference internal" href="#stac-branch-privileges"><span class="std std-ref">Branch privileges</span></a>.</p></li>
+<li><p>Click <strong>Save privileges</strong>.</p></li>
 </ol>
 </section>
 <section id="change-a-privilege">
@@ -673,39 +679,45 @@ lets you grant it to others</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">DELETE</span></code></p></td>
 <td><p>Delete rows from the table.</p></td>
 </tr>
-<tr class="row-even"><td><p>Function</p></td>
+<tr class="row-even"><td><p>Table</p></td>
+<td><p>Create branch</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">CREATE_BRANCH</span></code></p></td>
+<td><p>Create branches on the table with <code class="docutils literal notranslate"><span class="pre">CREATE</span> <span class="pre">BRANCH</span></code>. The catalog must be
+writable. See <a class="reference internal" href="#stac-branch-privileges"><span class="std std-ref">Branch privileges</span></a>.</p></td>
+</tr>
+<tr class="row-odd"><td><p>Function</p></td>
 <td><p>Execute</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">EXECUTE</span></code></p></td>
 <td><p>Run the function. Built-in functions don’t need this privilege.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Location</p></td>
+<tr class="row-even"><td><p>Location</p></td>
 <td><p>Create schema and table in location</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CREATE_SQL</span></code></p></td>
 <td><p>Create schemas and tables with an explicit location in the storage
 location.</p></td>
 </tr>
-<tr class="row-even"><td><p>AI model</p></td>
+<tr class="row-odd"><td><p>AI model</p></td>
 <td><p>Use AI model</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">USE_AI_MODEL</span></code></p></td>
 <td><p>Use the AI model. Available when AI models are enabled.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Data domain</p></td>
+<tr class="row-even"><td><p>Data domain</p></td>
 <td><p>Create data product</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">CREATE_DATA_PRODUCT</span></code></p></td>
 <td><p>Create data products in the domain. Available when data products are
 enabled.</p></td>
 </tr>
-<tr class="row-even"><td><p>Data domain</p></td>
+<tr class="row-odd"><td><p>Data domain</p></td>
 <td><p>View data domain</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">VIEW_DATA_DOMAIN</span></code></p></td>
 <td><p>View the domain. Available when data products are enabled.</p></td>
 </tr>
-<tr class="row-odd"><td><p>Data product</p></td>
+<tr class="row-even"><td><p>Data product</p></td>
 <td><p>View data product</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">VIEW_DATA_PRODUCT</span></code></p></td>
 <td><p>View the data product. Available when data products are enabled.</p></td>
 </tr>
-<tr class="row-even"><td><p>Data product</p></td>
+<tr class="row-odd"><td><p>Data product</p></td>
 <td><p>Publish data product</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">PUBLISH_DATA_PRODUCT</span></code></p></td>
 <td><p>Publish the data product. Available when data products are enabled.</p></td>
@@ -715,6 +727,65 @@ enabled.</p></td>
 <p>You can grant <strong>Select from table</strong> and <strong>Update table rows</strong> on individual
 columns. <strong>Insert into table</strong> and <strong>Delete from table</strong> apply to the whole
 table only.</p>
+<section id="branch-privileges">
+<span id="stac-branch-privileges"></span><h3 id="branch-privileges">Branch privileges<a class="headerlink" href="#branch-privileges" title="Link to this heading">#</a></h3>
+<p>In a governed Iceberg catalog, you can grant data privileges on a table, or on
+one <a class="reference internal" href="../../../connector/iceberg.html#iceberg-branch"><span class="std std-ref">branch</span></a> of an Iceberg table. A branch is a named reference
+to a snapshot of the table.</p>
+<ul class="simple">
+<li><p>A privilege on a table applies to all branches of that table.</p></li>
+<li><p>A privilege on a branch applies to that branch only. It does not apply to the
+table or to other branches.</p></li>
+<li><p>You can grant a privilege on a branch without a privilege on its table.</p></li>
+<li><p>A <code class="docutils literal notranslate"><span class="pre">DENY</span></code> on a branch overrides an allow on the table for that branch.</p></li>
+</ul>
+<p>You can grant <strong>Select from table</strong>, <strong>Insert into table</strong>, <strong>Update table
+rows</strong>, and <strong>Delete from table</strong> on a branch. These privileges cover the
+following statements:</p>
+<table>
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr class="row-odd"><th class="head"><p>Statement</p></th>
+<th class="head"><p>Required privilege</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">SELECT</span> <span class="pre">...</span> <span class="pre">FOR</span> <span class="pre">VERSION</span> <span class="pre">AS</span> <span class="pre">OF</span> <span class="pre">'&lt;branch&gt;'</span></code></p></td>
+<td><p><strong>Select from table</strong> on the branch</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">INSERT</span> <span class="pre">INTO</span> <span class="pre">&lt;table&gt;</span> <span class="pre">@</span> <span class="pre">&lt;branch&gt;</span></code></p></td>
+<td><p><strong>Insert into table</strong> on the branch</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">UPDATE</span> <span class="pre">&lt;table&gt;</span> <span class="pre">@</span> <span class="pre">&lt;branch&gt;</span> <span class="pre">SET</span> <span class="pre">...</span></code></p></td>
+<td><p><strong>Update table rows</strong> on the branch</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">DELETE</span> <span class="pre">FROM</span> <span class="pre">&lt;table&gt;</span> <span class="pre">@</span> <span class="pre">&lt;branch&gt;</span></code></p></td>
+<td><p><strong>Delete from table</strong> on the branch</p></td>
+</tr>
+</tbody>
+</table>
+<p>To create branches, grant <strong>Create branch</strong> on the table. <strong>Create branch</strong> is
+part of <code class="docutils literal notranslate"><span class="pre">GRANT</span> <span class="pre">ALL</span> <span class="pre">PRIVILEGES</span></code> on a table. The owner of a branch can drop it
+with <code class="docutils literal notranslate"><span class="pre">DROP</span> <span class="pre">BRANCH</span></code> and fast-forward it with <code class="docutils literal notranslate"><span class="pre">ALTER</span> <span class="pre">BRANCH</span> <span class="pre">...</span> <span class="pre">FAST</span> <span class="pre">FORWARD</span></code>. A
+branch that has no owner of its own is owned by the owner of its table, or else
+by the owner of its schema, or else by the owner of its catalog.</p>
+<p><code class="docutils literal notranslate"><span class="pre">SHOW</span> <span class="pre">BRANCHES</span></code> lists the branches that a role has some privilege on. Branch
+visibility works like the visibility of schemas, tables, and columns. A
+privilege on a branch makes its table visible.</p>
+<p>To grant a privilege on a branch, you do not need to grant a privilege on the
+table. Add a privilege, select the table in <strong>Scope</strong>, and then select the
+branch in <strong>Branch</strong>. The list shows the branches of the table. If
+the list cannot load, for example because the catalog is not an Iceberg catalog
+or you cannot read the table, enter the name of the branch. Control plane grants
+nothing if the branch does not exist or you misspell its name. To revoke the
+privilege, select the same branch.</p>
+<p>Branch privileges apply to governed catalogs. In a delegated catalog, the
+access control system of the catalog manages branch privileges. A catalog that
+is not an Iceberg catalog has no branches, so the <strong>Branch</strong> list is empty.</p>
+</section>
 <section id="view-privileges">
 <span id="stac-view-privileges"></span><h3 id="view-privileges">View privileges<a class="headerlink" href="#view-privileges" title="Link to this heading">#</a></h3>
 <p>To query a view, a role needs the <strong>Select from table</strong> privilege on the view.
