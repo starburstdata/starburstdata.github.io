@@ -219,6 +219,13 @@
 <li class="toctree-l2 current"><a class="reference internal" href="../../release.html#starburst-enterprise-releases">Starburst Enterprise releases</a><ul class="current">
 <li class="toctree-l3 current"><a class="reference internal" href="../../release.html#breaking-changes">Breaking changes</a><ul class="current">
 <li class="toctree-l4 current"><a class="current reference internal" href="#">SEP LTS breaking changes</a><ul>
+<li class="toctree-l5"><a class="reference internal" href="#security-patch-releases-14-dec-2026">Security patch releases (14 Dec 2026)</a><ul>
+<li class="toctree-l6"><a class="reference internal" href="#id1">2026.6.4</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#e-12">482-e.12</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#e-19">480-e.19</a></li>
+<li class="toctree-l6"><a class="reference internal" href="#e-26">479-e.26</a></li>
+</ul>
+</li>
 <li class="toctree-l5"><a class="reference internal" href="#lts-24-nov-2026">2026.6.1 LTS (24 Nov 2026)</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#e-lts-11-sep-2026">482-e LTS (11 Sep 2026)</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#e-lts-29-may-2026">480-e LTS (29 May 2026)</a></li>
@@ -361,6 +368,13 @@
     
     <ul>
 <li><a class="reference internal" href="#">SEP breaking changes</a><ul>
+<li><a class="reference internal" href="#security-patch-releases-14-dec-2026">Security patch releases (14 Dec 2026)</a><ul>
+<li><a class="reference internal" href="#id1">2026.6.4</a></li>
+<li><a class="reference internal" href="#e-12">482-e.12</a></li>
+<li><a class="reference internal" href="#e-19">480-e.19</a></li>
+<li><a class="reference internal" href="#e-26">479-e.26</a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#lts-24-nov-2026">2026.6.1 LTS (24 Nov 2026)</a></li>
 <li><a class="reference internal" href="#e-lts-11-sep-2026">482-e LTS (11 Sep 2026)</a></li>
 <li><a class="reference internal" href="#e-lts-29-may-2026">480-e LTS (29 May 2026)</a></li>
@@ -406,6 +420,333 @@
 <p>This page compiles all of the breaking changes introduced in each Starburst Enterprise platform (SEP)
 <a class="reference internal" href="../../versions.html#lts-sts"><span class="std std-ref">LTS release</span></a>. When upgrading between SEP releases, refer
 to this page to address all breaking changes listed between the two.</p>
+<section id="security-patch-releases-14-dec-2026">
+<span id="security-patch-dec-2026"></span><h2 id="security-patch-releases-14-dec-2026">Security patch releases (14 Dec 2026)<a class="headerlink" href="#security-patch-releases-14-dec-2026" title="Link to this heading">#</a></h2>
+<p>SEP 2026.6.4, 482-e.12, 480-e.19, and 479-e.26 include product security
+fixes and hardening, and CVE patches for third-party components.</p>
+<ul class="simple">
+<li><p><strong>Internal cluster endpoints:</strong> Stronger authentication on internal cluster
+endpoints.</p></li>
+<li><p><strong>Connectors:</strong> Stricter privilege boundaries between users and backend data
+sources.</p></li>
+<li><p><strong>Stored credentials:</strong> Better protection of stored credentials.</p></li>
+</ul>
+<p>Some fixes change default behavior and might require configuration changes.
+Before you upgrade, review the breaking changes listed for your version on
+this page. We recommend upgrading to the latest LTS for the most up-to-date
+security fixes. Further improvements will follow in regular releases.</p>
+<section id="id1">
+<h3 id="id1">2026.6.4<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<ul>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">starburst-ranger</span></code> and <code class="docutils literal notranslate"><span class="pre">starburst-cache-service</span></code> Helm charts have no
+default passwords, and the internal PostgreSQL database accepts connections
+from <code class="docutils literal notranslate"><span class="pre">localhost</span></code> only. Installation and upgrades fail until you set these
+values:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">starburst-ranger</span></code>: <code class="docutils literal notranslate"><span class="pre">admin.passwords.admin</span></code>, <code class="docutils literal notranslate"><span class="pre">admin.passwords.tagsync</span></code>,
+<code class="docutils literal notranslate"><span class="pre">admin.passwords.usersync</span></code>, and <code class="docutils literal notranslate"><span class="pre">admin.passwords.keyadmin</span></code>. With the
+internal database, also set <code class="docutils literal notranslate"><span class="pre">database.internal.databasePassword</span></code> and
+<code class="docutils literal notranslate"><span class="pre">database.internal.databaseRootPassword</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">starburst-cache-service</span></code>: <code class="docutils literal notranslate"><span class="pre">database.internal.databasePassword</span></code>, with the
+internal database.</p></li>
+</ul>
+<p>Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>Set each value to the password your installation already uses. Ranger
+and PostgreSQL keep the passwords from the first installation. A
+different value prevents Ranger from connecting to its database and
+prevents user synchronization from authenticating. To see the values in
+use, run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">get</span> <span class="pre">values</span> <span class="pre">&lt;release&gt;</span> <span class="pre">--all</span></code>.</p></li>
+<li><p>If your installation uses a password that you never set, change it in
+Ranger or PostgreSQL, then set the chart value to match.</p></li>
+<li><p>If the internal database uses a RHEL-based PostgreSQL image, set
+<code class="docutils literal notranslate"><span class="pre">database.internal.args</span></code> to
+<code class="docutils literal notranslate"><span class="pre">["run-postgresql",</span> <span class="pre">"-c",</span> <span class="pre">"listen_addresses=localhost"]</span></code>.</p></li>
+<li><p>If the internal database uses a <code class="docutils literal notranslate"><span class="pre">ReadWriteOnce</span></code> volume, scale the
+database deployment to 0 replicas and wait for the pod to stop before
+you run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">upgrade</span></code>.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">template</span></code> with your values to confirm that the chart renders.</p></li>
+</ol>
+<p>After you upgrade, confirm that you can log in to Ranger and that user and
+tag synchronization authenticate.</p>
+</li>
+<li><p>Delta Lake catalogs that use dynamic configuration passthrough with Unity
+Catalog as the metastore now fail to load if any of the following
+properties are set to <code class="docutils literal notranslate"><span class="pre">true</span></code>: <code class="docutils literal notranslate"><span class="pre">fs.gcs.enabled</span></code>, <code class="docutils literal notranslate"><span class="pre">fs.azure.enabled</span></code>,
+<code class="docutils literal notranslate"><span class="pre">fs.hadoop.enabled</span></code>, or <code class="docutils literal notranslate"><span class="pre">fs.local.enabled</span></code>. Dynamic configuration
+passthrough applies the user’s credentials to S3 only. An affected catalog
+fails to load, including its S3 tables. All of these properties are off by
+default. Before you upgrade, remove these properties from affected
+catalogs, and move tables on other file systems to a catalog that does not
+use dynamic configuration passthrough.</p></li>
+<li><p>The Cassandra connector uses TLS with the default trust store of the JVM
+when <code class="docutils literal notranslate"><span class="pre">cassandra.tls.enabled</span></code> is <code class="docutils literal notranslate"><span class="pre">true</span></code> and no key store or trust store is
+configured. It also verifies the certificate of each node against the node
+address. Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>If the certificate authority of your Cassandra cluster is not in the
+default trust store, set <code class="docutils literal notranslate"><span class="pre">cassandra.tls.truststore-path</span></code>.</p></li>
+<li><p>Confirm that the certificate of each contact point matches its name in
+<code class="docutils literal notranslate"><span class="pre">cassandra.contact-points</span></code>. Other nodes are verified against their IP
+address.</p></li>
+<li><p>If node certificates contain host names instead of IP addresses, set
+<code class="docutils literal notranslate"><span class="pre">cassandra.tls.use-reverse-dns</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>. This requires a key store or
+trust store.</p></li>
+<li><p>If your Cassandra cluster does not use TLS, set <code class="docutils literal notranslate"><span class="pre">cassandra.tls.enabled</span></code>
+to <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
+</ol>
+</li>
+<li><p>The DuckDB connector disables the <code class="docutils literal notranslate"><span class="pre">query</span></code> table function and the
+<code class="docutils literal notranslate"><span class="pre">system.execute</span></code> procedure by default, limits the DuckDB options allowed in
+<code class="docutils literal notranslate"><span class="pre">connection-url</span></code>, and blocks access to external files and extensions.
+Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>Remove DuckDB options other than <code class="docutils literal notranslate"><span class="pre">access_mode</span></code>, <code class="docutils literal notranslate"><span class="pre">duckdb.read_only</span></code>,
+<code class="docutils literal notranslate"><span class="pre">threads</span></code>, and <code class="docutils literal notranslate"><span class="pre">memory_limit</span></code> from <code class="docutils literal notranslate"><span class="pre">connection-url</span></code>, or list them in
+<code class="docutils literal notranslate"><span class="pre">duckdb.connection-url.additional-allowed-options</span></code>. Otherwise the
+catalog fails to start.</p></li>
+<li><p>Move data that DuckDB reads from external files into DuckDB tables, or
+use another connector for files in object storage.</p></li>
+<li><p>If you use <code class="docutils literal notranslate"><span class="pre">query</span></code> or <code class="docutils literal notranslate"><span class="pre">system.execute</span></code>, set
+<code class="docutils literal notranslate"><span class="pre">duckdb.query-passthrough.enabled</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>. Enable it only if you
+trust every user of the catalog.</p></li>
+<li><p>Rewrite <code class="docutils literal notranslate"><span class="pre">query</span></code> calls to contain a single <code class="docutils literal notranslate"><span class="pre">SELECT</span></code> statement, and remove
+<code class="docutils literal notranslate"><span class="pre">COPY</span></code>, <code class="docutils literal notranslate"><span class="pre">ATTACH</span></code>, <code class="docutils literal notranslate"><span class="pre">INSTALL</span></code>, <code class="docutils literal notranslate"><span class="pre">LOAD</span></code>, <code class="docutils literal notranslate"><span class="pre">SET</span></code>, and <code class="docutils literal notranslate"><span class="pre">RESET</span></code> statements from
+<code class="docutils literal notranslate"><span class="pre">system.execute</span></code> calls.</p></li>
+</ol>
+</li>
+</ul>
+</section>
+<section id="e-12">
+<h3 id="e-12">482-e.12<a class="headerlink" href="#e-12" title="Link to this heading">#</a></h3>
+<ul>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">starburst-ranger</span></code> and <code class="docutils literal notranslate"><span class="pre">starburst-cache-service</span></code> Helm charts have no
+default passwords, and the internal PostgreSQL database accepts connections
+from <code class="docutils literal notranslate"><span class="pre">localhost</span></code> only. Installation and upgrades fail until you set these
+values:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">starburst-ranger</span></code>: <code class="docutils literal notranslate"><span class="pre">admin.passwords.admin</span></code>, <code class="docutils literal notranslate"><span class="pre">admin.passwords.tagsync</span></code>,
+<code class="docutils literal notranslate"><span class="pre">admin.passwords.usersync</span></code>, and <code class="docutils literal notranslate"><span class="pre">admin.passwords.keyadmin</span></code>. With the
+internal database, also set <code class="docutils literal notranslate"><span class="pre">database.internal.databasePassword</span></code> and
+<code class="docutils literal notranslate"><span class="pre">database.internal.databaseRootPassword</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">starburst-cache-service</span></code>: <code class="docutils literal notranslate"><span class="pre">database.internal.databasePassword</span></code>, with the
+internal database.</p></li>
+</ul>
+<p>Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>Set each value to the password your installation already uses. Ranger
+and PostgreSQL keep the passwords from the first installation. A
+different value prevents Ranger from connecting to its database and
+prevents user synchronization from authenticating. To see the values in
+use, run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">get</span> <span class="pre">values</span> <span class="pre">&lt;release&gt;</span> <span class="pre">--all</span></code>.</p></li>
+<li><p>If your installation uses a password that you never set, change it in
+Ranger or PostgreSQL, then set the chart value to match.</p></li>
+<li><p>If the internal database uses a RHEL-based PostgreSQL image, set
+<code class="docutils literal notranslate"><span class="pre">database.internal.args</span></code> to
+<code class="docutils literal notranslate"><span class="pre">["run-postgresql",</span> <span class="pre">"-c",</span> <span class="pre">"listen_addresses=localhost"]</span></code>.</p></li>
+<li><p>If the internal database uses a <code class="docutils literal notranslate"><span class="pre">ReadWriteOnce</span></code> volume, scale the
+database deployment to 0 replicas and wait for the pod to stop before
+you run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">upgrade</span></code>.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">template</span></code> with your values to confirm that the chart renders.</p></li>
+</ol>
+<p>After you upgrade, confirm that you can log in to Ranger and that user and
+tag synchronization authenticate.</p>
+</li>
+<li><p>Granting, denying, or revoking privileges on a table branch requires the
+matching table privilege with the grant option. The privilege to manage
+branches no longer allows it. If a role receives an access denied error for
+<code class="docutils literal notranslate"><span class="pre">GRANT</span></code>, <code class="docutils literal notranslate"><span class="pre">DENY</span></code>, or <code class="docutils literal notranslate"><span class="pre">REVOKE</span> <span class="pre">...</span> <span class="pre">ON</span> <span class="pre">BRANCH</span></code>, grant that role the table
+privilege with the grant option.</p></li>
+<li><p>The Cassandra connector uses TLS with the default trust store of the JVM
+when <code class="docutils literal notranslate"><span class="pre">cassandra.tls.enabled</span></code> is <code class="docutils literal notranslate"><span class="pre">true</span></code> and no key store or trust store is
+configured. It also verifies the certificate of each node against the node
+address. Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>If the certificate authority of your Cassandra cluster is not in the
+default trust store, set <code class="docutils literal notranslate"><span class="pre">cassandra.tls.truststore-path</span></code>.</p></li>
+<li><p>Confirm that the certificate of each contact point matches its name in
+<code class="docutils literal notranslate"><span class="pre">cassandra.contact-points</span></code>. Other nodes are verified against their IP
+address.</p></li>
+<li><p>If node certificates contain host names instead of IP addresses, set
+<code class="docutils literal notranslate"><span class="pre">cassandra.tls.use-reverse-dns</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>. This requires a key store or
+trust store.</p></li>
+<li><p>If your Cassandra cluster does not use TLS, set <code class="docutils literal notranslate"><span class="pre">cassandra.tls.enabled</span></code>
+to <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
+</ol>
+</li>
+<li><p>The DuckDB connector disables the <code class="docutils literal notranslate"><span class="pre">query</span></code> table function and the
+<code class="docutils literal notranslate"><span class="pre">system.execute</span></code> procedure by default, limits the DuckDB options allowed in
+<code class="docutils literal notranslate"><span class="pre">connection-url</span></code>, and blocks access to external files and extensions.
+Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>Remove DuckDB options other than <code class="docutils literal notranslate"><span class="pre">access_mode</span></code>, <code class="docutils literal notranslate"><span class="pre">duckdb.read_only</span></code>,
+<code class="docutils literal notranslate"><span class="pre">threads</span></code>, and <code class="docutils literal notranslate"><span class="pre">memory_limit</span></code> from <code class="docutils literal notranslate"><span class="pre">connection-url</span></code>, or list them in
+<code class="docutils literal notranslate"><span class="pre">duckdb.connection-url.additional-allowed-options</span></code>. Otherwise the
+catalog fails to start.</p></li>
+<li><p>Move data that DuckDB reads from external files into DuckDB tables, or
+use another connector for files in object storage.</p></li>
+<li><p>If you use <code class="docutils literal notranslate"><span class="pre">query</span></code> or <code class="docutils literal notranslate"><span class="pre">system.execute</span></code>, set
+<code class="docutils literal notranslate"><span class="pre">duckdb.query-passthrough.enabled</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>. Enable it only if you
+trust every user of the catalog.</p></li>
+<li><p>Rewrite <code class="docutils literal notranslate"><span class="pre">query</span></code> calls to contain a single <code class="docutils literal notranslate"><span class="pre">SELECT</span></code> statement, and remove
+<code class="docutils literal notranslate"><span class="pre">COPY</span></code>, <code class="docutils literal notranslate"><span class="pre">ATTACH</span></code>, <code class="docutils literal notranslate"><span class="pre">INSTALL</span></code>, <code class="docutils literal notranslate"><span class="pre">LOAD</span></code>, <code class="docutils literal notranslate"><span class="pre">SET</span></code>, and <code class="docutils literal notranslate"><span class="pre">RESET</span></code> statements from
+<code class="docutils literal notranslate"><span class="pre">system.execute</span></code> calls.</p></li>
+</ol>
+</li>
+</ul>
+</section>
+<section id="e-19">
+<h3 id="e-19">480-e.19<a class="headerlink" href="#e-19" title="Link to this heading">#</a></h3>
+<ul>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">starburst-ranger</span></code> and <code class="docutils literal notranslate"><span class="pre">starburst-cache-service</span></code> Helm charts have no
+default passwords, and the internal PostgreSQL database accepts connections
+from <code class="docutils literal notranslate"><span class="pre">localhost</span></code> only. Installation and upgrades fail until you set these
+values:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">starburst-ranger</span></code>: <code class="docutils literal notranslate"><span class="pre">admin.passwords.admin</span></code>, <code class="docutils literal notranslate"><span class="pre">admin.passwords.tagsync</span></code>,
+<code class="docutils literal notranslate"><span class="pre">admin.passwords.usersync</span></code>, and <code class="docutils literal notranslate"><span class="pre">admin.passwords.keyadmin</span></code>. With the
+internal database, also set <code class="docutils literal notranslate"><span class="pre">database.internal.databasePassword</span></code> and
+<code class="docutils literal notranslate"><span class="pre">database.internal.databaseRootPassword</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">starburst-cache-service</span></code>: <code class="docutils literal notranslate"><span class="pre">database.internal.databasePassword</span></code>, with the
+internal database.</p></li>
+</ul>
+<p>Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>Set each value to the password your installation already uses. Ranger
+and PostgreSQL keep the passwords from the first installation. A
+different value prevents Ranger from connecting to its database and
+prevents user synchronization from authenticating. To see the values in
+use, run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">get</span> <span class="pre">values</span> <span class="pre">&lt;release&gt;</span> <span class="pre">--all</span></code>.</p></li>
+<li><p>If your installation uses a password that you never set, change it in
+Ranger or PostgreSQL, then set the chart value to match.</p></li>
+<li><p>If the internal database uses a RHEL-based PostgreSQL image, set
+<code class="docutils literal notranslate"><span class="pre">database.internal.args</span></code> to
+<code class="docutils literal notranslate"><span class="pre">["run-postgresql",</span> <span class="pre">"-c",</span> <span class="pre">"listen_addresses=localhost"]</span></code>.</p></li>
+<li><p>If the internal database uses a <code class="docutils literal notranslate"><span class="pre">ReadWriteOnce</span></code> volume, scale the
+database deployment to 0 replicas and wait for the pod to stop before
+you run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">upgrade</span></code>.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">template</span></code> with your values to confirm that the chart renders.</p></li>
+</ol>
+<p>After you upgrade, confirm that you can log in to Ranger and that user and
+tag synchronization authenticate.</p>
+</li>
+<li><p>Granting, denying, or revoking privileges on a table branch requires the
+matching table privilege with the grant option. The privilege to manage
+branches no longer allows it. If a role receives an access denied error for
+<code class="docutils literal notranslate"><span class="pre">GRANT</span></code>, <code class="docutils literal notranslate"><span class="pre">DENY</span></code>, or <code class="docutils literal notranslate"><span class="pre">REVOKE</span> <span class="pre">...</span> <span class="pre">ON</span> <span class="pre">BRANCH</span></code>, grant that role the table
+privilege with the grant option.</p></li>
+<li><p>The Cassandra connector uses TLS with the default trust store of the JVM
+when <code class="docutils literal notranslate"><span class="pre">cassandra.tls.enabled</span></code> is <code class="docutils literal notranslate"><span class="pre">true</span></code> and no key store or trust store is
+configured. It also verifies the certificate of each node against the node
+address. Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>If the certificate authority of your Cassandra cluster is not in the
+default trust store, set <code class="docutils literal notranslate"><span class="pre">cassandra.tls.truststore-path</span></code>.</p></li>
+<li><p>Confirm that the certificate of each contact point matches its name in
+<code class="docutils literal notranslate"><span class="pre">cassandra.contact-points</span></code>. Other nodes are verified against their IP
+address.</p></li>
+<li><p>If node certificates contain host names instead of IP addresses, set
+<code class="docutils literal notranslate"><span class="pre">cassandra.tls.use-reverse-dns</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>. This requires a key store or
+trust store.</p></li>
+<li><p>If your Cassandra cluster does not use TLS, set <code class="docutils literal notranslate"><span class="pre">cassandra.tls.enabled</span></code>
+to <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
+</ol>
+</li>
+<li><p>The DuckDB connector disables the <code class="docutils literal notranslate"><span class="pre">query</span></code> table function and the
+<code class="docutils literal notranslate"><span class="pre">system.execute</span></code> procedure by default, limits the DuckDB options allowed in
+<code class="docutils literal notranslate"><span class="pre">connection-url</span></code>, and blocks access to external files and extensions.
+Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>Remove DuckDB options other than <code class="docutils literal notranslate"><span class="pre">access_mode</span></code>, <code class="docutils literal notranslate"><span class="pre">duckdb.read_only</span></code>,
+<code class="docutils literal notranslate"><span class="pre">threads</span></code>, and <code class="docutils literal notranslate"><span class="pre">memory_limit</span></code> from <code class="docutils literal notranslate"><span class="pre">connection-url</span></code>, or list them in
+<code class="docutils literal notranslate"><span class="pre">duckdb.connection-url.additional-allowed-options</span></code>. Otherwise the
+catalog fails to start.</p></li>
+<li><p>Move data that DuckDB reads from external files into DuckDB tables, or
+use another connector for files in object storage.</p></li>
+<li><p>If you use <code class="docutils literal notranslate"><span class="pre">query</span></code> or <code class="docutils literal notranslate"><span class="pre">system.execute</span></code>, set
+<code class="docutils literal notranslate"><span class="pre">duckdb.query-passthrough.enabled</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>. Enable it only if you
+trust every user of the catalog.</p></li>
+<li><p>Rewrite <code class="docutils literal notranslate"><span class="pre">query</span></code> calls to contain a single <code class="docutils literal notranslate"><span class="pre">SELECT</span></code> statement, and remove
+<code class="docutils literal notranslate"><span class="pre">COPY</span></code>, <code class="docutils literal notranslate"><span class="pre">ATTACH</span></code>, <code class="docutils literal notranslate"><span class="pre">INSTALL</span></code>, <code class="docutils literal notranslate"><span class="pre">LOAD</span></code>, <code class="docutils literal notranslate"><span class="pre">SET</span></code>, and <code class="docutils literal notranslate"><span class="pre">RESET</span></code> statements from
+<code class="docutils literal notranslate"><span class="pre">system.execute</span></code> calls.</p></li>
+</ol>
+</li>
+</ul>
+</section>
+<section id="e-26">
+<h3 id="e-26">479-e.26<a class="headerlink" href="#e-26" title="Link to this heading">#</a></h3>
+<ul>
+<li><p>The <code class="docutils literal notranslate"><span class="pre">starburst-ranger</span></code> and <code class="docutils literal notranslate"><span class="pre">starburst-cache-service</span></code> Helm charts have no
+default passwords, and the internal PostgreSQL database accepts connections
+from <code class="docutils literal notranslate"><span class="pre">localhost</span></code> only. Installation and upgrades fail until you set these
+values:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">starburst-ranger</span></code>: <code class="docutils literal notranslate"><span class="pre">admin.passwords.admin</span></code>, <code class="docutils literal notranslate"><span class="pre">admin.passwords.tagsync</span></code>,
+<code class="docutils literal notranslate"><span class="pre">admin.passwords.usersync</span></code>, and <code class="docutils literal notranslate"><span class="pre">admin.passwords.keyadmin</span></code>. With the
+internal database, also set <code class="docutils literal notranslate"><span class="pre">database.internal.databasePassword</span></code> and
+<code class="docutils literal notranslate"><span class="pre">database.internal.databaseRootPassword</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">starburst-cache-service</span></code>: <code class="docutils literal notranslate"><span class="pre">database.internal.databasePassword</span></code>, with the
+internal database.</p></li>
+</ul>
+<p>Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>Set each value to the password your installation already uses. Ranger
+and PostgreSQL keep the passwords from the first installation. A
+different value prevents Ranger from connecting to its database and
+prevents user synchronization from authenticating. To see the values in
+use, run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">get</span> <span class="pre">values</span> <span class="pre">&lt;release&gt;</span> <span class="pre">--all</span></code>.</p></li>
+<li><p>If your installation uses a password that you never set, change it in
+Ranger or PostgreSQL, then set the chart value to match.</p></li>
+<li><p>If the internal database uses a RHEL-based PostgreSQL image, set
+<code class="docutils literal notranslate"><span class="pre">database.internal.args</span></code> to
+<code class="docutils literal notranslate"><span class="pre">["run-postgresql",</span> <span class="pre">"-c",</span> <span class="pre">"listen_addresses=localhost"]</span></code>.</p></li>
+<li><p>If the internal database uses a <code class="docutils literal notranslate"><span class="pre">ReadWriteOnce</span></code> volume, scale the
+database deployment to 0 replicas and wait for the pod to stop before
+you run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">upgrade</span></code>.</p></li>
+<li><p>Run <code class="docutils literal notranslate"><span class="pre">helm</span> <span class="pre">template</span></code> with your values to confirm that the chart renders.</p></li>
+</ol>
+<p>After you upgrade, confirm that you can log in to Ranger and that user and
+tag synchronization authenticate.</p>
+</li>
+<li><p>The Cassandra connector uses TLS with the default trust store of the JVM
+when <code class="docutils literal notranslate"><span class="pre">cassandra.tls.enabled</span></code> is <code class="docutils literal notranslate"><span class="pre">true</span></code> and no key store or trust store is
+configured. It also verifies the certificate of each node against the node
+address. Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>If the certificate authority of your Cassandra cluster is not in the
+default trust store, set <code class="docutils literal notranslate"><span class="pre">cassandra.tls.truststore-path</span></code>.</p></li>
+<li><p>Confirm that the certificate of each contact point matches its name in
+<code class="docutils literal notranslate"><span class="pre">cassandra.contact-points</span></code>. Other nodes are verified against their IP
+address.</p></li>
+<li><p>If node certificates contain host names instead of IP addresses, set
+<code class="docutils literal notranslate"><span class="pre">cassandra.tls.use-reverse-dns</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>. This requires a key store or
+trust store.</p></li>
+<li><p>If your Cassandra cluster does not use TLS, set <code class="docutils literal notranslate"><span class="pre">cassandra.tls.enabled</span></code>
+to <code class="docutils literal notranslate"><span class="pre">false</span></code>.</p></li>
+</ol>
+</li>
+<li><p>The DuckDB connector disables the <code class="docutils literal notranslate"><span class="pre">query</span></code> table function and the
+<code class="docutils literal notranslate"><span class="pre">system.execute</span></code> procedure by default, limits the DuckDB options allowed in
+<code class="docutils literal notranslate"><span class="pre">connection-url</span></code>, and blocks access to external files and extensions.
+Before you upgrade:</p>
+<ol class="arabic simple">
+<li><p>Remove DuckDB options other than <code class="docutils literal notranslate"><span class="pre">access_mode</span></code>, <code class="docutils literal notranslate"><span class="pre">duckdb.read_only</span></code>,
+<code class="docutils literal notranslate"><span class="pre">threads</span></code>, and <code class="docutils literal notranslate"><span class="pre">memory_limit</span></code> from <code class="docutils literal notranslate"><span class="pre">connection-url</span></code>, or list them in
+<code class="docutils literal notranslate"><span class="pre">duckdb.connection-url.additional-allowed-options</span></code>. Otherwise the
+catalog fails to start.</p></li>
+<li><p>Move data that DuckDB reads from external files into DuckDB tables, or
+use another connector for files in object storage.</p></li>
+<li><p>If you use <code class="docutils literal notranslate"><span class="pre">query</span></code> or <code class="docutils literal notranslate"><span class="pre">system.execute</span></code>, set
+<code class="docutils literal notranslate"><span class="pre">duckdb.query-passthrough.enabled</span></code> to <code class="docutils literal notranslate"><span class="pre">true</span></code>. Enable it only if you
+trust every user of the catalog.</p></li>
+<li><p>Rewrite <code class="docutils literal notranslate"><span class="pre">query</span></code> calls to contain a single <code class="docutils literal notranslate"><span class="pre">SELECT</span></code> statement, and remove
+<code class="docutils literal notranslate"><span class="pre">COPY</span></code>, <code class="docutils literal notranslate"><span class="pre">ATTACH</span></code>, <code class="docutils literal notranslate"><span class="pre">INSTALL</span></code>, <code class="docutils literal notranslate"><span class="pre">LOAD</span></code>, <code class="docutils literal notranslate"><span class="pre">SET</span></code>, and <code class="docutils literal notranslate"><span class="pre">RESET</span></code> statements from
+<code class="docutils literal notranslate"><span class="pre">system.execute</span></code> calls.</p></li>
+</ol>
+</li>
+</ul>
+</section>
+</section>
 <section id="lts-24-nov-2026">
 <h2 id="lts-24-nov-2026">2026.6.1 LTS (24 Nov 2026)<a class="headerlink" href="#lts-24-nov-2026" title="Link to this heading">#</a></h2>
 <ul>
